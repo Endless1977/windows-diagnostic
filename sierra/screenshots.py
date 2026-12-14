@@ -23,6 +23,16 @@ def _grab(win, path):
     print("screenshot:", path, flush=True)
 
 
+def _wait_idle(win, tab, maxsec=180):
+    """Wacht tot de achtergrondtaak van een tabblad klaar is (met een maximum)."""
+    end = time.time() + maxsec
+    time.sleep(0.3)
+    while time.time() < end and tab.bg.busy:
+        win.update()
+        time.sleep(0.1)
+    _settle(win, 1.0)
+
+
 def _settle(win, seconds=1.5):
     end = time.time() + seconds
     while time.time() < end:
@@ -207,10 +217,10 @@ def run(outdir):
         _settle(app, 6 if IS_WINDOWS else 1.0)
         if IS_WINDOWS:
             t = app.tabs[tab]
-            action = {"Processen": "refresh", "Netwerk": "refresh", "Beveiliging": "run", "Restanten": "scan", "Onderdelen": "read_state", "Drivers": "read"}.get(tab)
-            if action and tab not in ("Processen", "Netwerk"):
+            action = {"Beveiliging": "run", "Restanten": "scan", "Onderdelen": "read_state", "Drivers": "read"}.get(tab)
+            if action:
                 getattr(t, action)()
-                _settle(app, 40)
+            _wait_idle(app, t)
         _grab(app, os.path.join(outdir, names[tab] + ".png"))
         if tab == "Beveiliging":
             bt = app.tabs[tab]
@@ -222,6 +232,9 @@ def run(outdir):
             bt._switch("Bevindingen")
         if tab == "Drivers":
             dt = app.tabs[tab]
+            if IS_WINDOWS:
+                dt.search()
+                _wait_idle(app, dt, 240)
             dt.view.set("Beschikbare updates")
             dt._switch("Beschikbare updates")
             _settle(app, 0.8)

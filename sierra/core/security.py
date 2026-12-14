@@ -175,6 +175,8 @@ def evaluate(firewall, security, now=None):
     if d and not third:
         if not d["service"] or not d["antivirus"]:
             f.append(("probleem", "Microsoft Defender Antivirus staat uit", "", "Zet het aan in Windows Beveiliging."))
+        if d["antivirus"] and d["realtime"] and d["service"]:
+            f.append(("ok", "Microsoft Defender is actief met realtime-bescherming", "", ""))
         if d["antivirus"] and not d["realtime"]:
             f.append(("probleem", "Realtime-bescherming staat uit", "Bestanden worden pas gecontroleerd bij een handmatige scan.",
                       "Zet realtime-bescherming aan."))

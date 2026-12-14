@@ -146,16 +146,19 @@ def create_restore_point():
 
 # ------------------------------------------------------------------ status lezen
 
-STATE_SCRIPT = r"""
-$apps = @(Get-AppxPackage -AllUsers | ForEach-Object { $_.Name } | Sort-Object -Unique)
-$feat = @(Get-WindowsOptionalFeature -Online | ForEach-Object { [pscustomobject]@{ n=$_.FeatureName; s=[string]$_.State } })
-$svc = @(Get-CimInstance Win32_Service | ForEach-Object { [pscustomobject]@{ n=$_.Name; m=$_.StartMode; s=$_.State } })
-[pscustomobject]@{ apps=$apps; features=$feat; services=$svc } | ConvertTo-Json -Depth 3 -Compress
+def _state_script():
+    names = ",".join(f"'{_check(i['target'])}'" for i in ITEMS.values() if i["kind"] == "feature")
+    return f"""
+$apps = @(Get-AppxPackage -AllUsers | ForEach-Object {{ $_.Name }} | Sort-Object -Unique)
+$feat = @(foreach ($n in @({names})) {{
+  try {{ $f = Get-WindowsOptionalFeature -Online -FeatureName $n -ErrorAction Stop; [pscustomobject]@{{ n=$n; s=[string]$f.State }} }} catch {{ }} }})
+$svc = @(Get-CimInstance Win32_Service | ForEach-Object {{ [pscustomobject]@{{ n=$_.Name; m=$_.StartMode; s=$_.State }} }})
+[pscustomobject]@{{ apps=$apps; features=$feat; services=$svc }} | ConvertTo-Json -Depth 3 -Compress
 """
 
 
 def load_state():
-    data, err = ps_json(STATE_SCRIPT, timeout=180)
+    data, err = ps_json(_state_script(), timeout=300)
     return parse_state(data), err
 
 

@@ -298,3 +298,11 @@ def test_hardware_parse_and_notes():
     assert "EXPO/XMP" in hardware.ram_speed_note(hw["ram"]) or hardware.ram_speed_note(hw["ram"]) == ""
     assert hardware.conflicts(hw["processes"]) == ["Corsair iCUE"]
     assert hardware.gpu_links(hw)[0][1] == "NVIDIA-drivers"
+
+
+def test_state_script_only_queries_catalog_features():
+    script = debloat._state_script()
+    for item in debloat.ITEMS.values():
+        if item["kind"] == "feature":
+            assert f"'{item['target']}'" in script
+    assert "Get-WindowsOptionalFeature -Online |" not in script   # niet alle ~300 functies opvragen (traag)
