@@ -324,7 +324,9 @@ class DiagnoseTab(ctk.CTkFrame):
                 events = win32evtlog.ReadEventLog(hand, flags, 0)
                 for event in events:
                     if event.EventType in (1, 2) and len(logs) < 5:
-                        logs.append(f"[{event.TimeCreated}] Source: {event.SourceName} (EventID: {event.EventID})")
+                        tijd = getattr(event, "TimeGenerated", None) or getattr(event, "TimeWritten", "")
+                        logs.append(f"[{tijd}] Source: {event.SourceName} (EventID: {event.EventID & 0xFFFF})")
+                win32evtlog.CloseEventLog(hand)
             except Exception as e:
                 logs.append(f"Fout bij geruisloos lezen Event Log: {str(e)}")
         self._logs_cache, self._logs_tijd = logs, nu
