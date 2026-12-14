@@ -171,7 +171,7 @@ class OllamaInstallDialog(ctk.CTkToplevel):
         super().__init__(master)
         self.title("Ollama niet gevonden")
         self.geometry("480x260")
-        self.configure(fg_color="#050a14")
+        self.configure(fg_color="#050B18")
         self.on_choice = on_choice
         self.resizable(False, False)
         self.transient(master.winfo_toplevel())
@@ -185,25 +185,25 @@ class OllamaInstallDialog(ctk.CTkToplevel):
                 "Ollama is niet gevonden op dit systeem.\n"
                 "Wat wil je doen?"
             ),
-            font=("Inter", 13), text_color="#e2e8f0", justify="left"
+            font=("Inter", 13), text_color="#E8F2FF", justify="left"
         )
         msg.pack(padx=20, pady=(20, 15))
 
         ctk.CTkButton(
             self, text="Ja, download en installeer automatisch (geen adminrechten nodig)",
-            fg_color="#38bdf8", text_color="#050a14", hover_color="#7dd3fc",
+            fg_color="#1673D6", border_width=1, border_color="#5CC4FF", text_color="#FFFFFF", hover_color="#1E8CF0",
             command=lambda: self._kies("installeer")
         ).pack(fill="x", padx=20, pady=5)
 
         ctk.CTkButton(
             self, text="Open zelf de downloadpagina",
-            fg_color="#64748b", hover_color="#94a3b8",
+            fg_color="#8FA9C9", hover_color="#8FA9C9",
             command=lambda: self._kies("browser")
         ).pack(fill="x", padx=20, pady=5)
 
         ctk.CTkButton(
             self, text="Annuleren",
-            fg_color="#f43f5e", hover_color="#fb7185",
+            fg_color="#FF4D6D", hover_color="#FF7A93",
             command=lambda: self._kies("annuleer")
         ).pack(fill="x", padx=20, pady=5)
 
@@ -226,7 +226,7 @@ class DiagnoseTab(ctk.CTkFrame):
         # --- ANALYSE-KNOP (altijd onderaan gereserveerd en zichtbaar,
         # ongeacht hoeveel inhoud er tussenin staat) ---
         self.btn_analyze = ctk.CTkButton(self, text="START QUANTUM DIAGNOSTISCHE ANALYSE", font=("Orbitron", 13, "bold"),
-                                          fg_color="#38bdf8", text_color="#050a14", hover_color="#7dd3fc", height=45,
+                                          fg_color="#1673D6", border_width=1, border_color="#5CC4FF", text_color="#FFFFFF", hover_color="#1E8CF0", height=45,
                                           command=self.start_ai_analysis)
         self.btn_analyze.pack(fill="x", padx=30, pady=15, side="bottom")
 
@@ -235,12 +235,12 @@ class DiagnoseTab(ctk.CTkFrame):
         self.scroll_frame.pack(fill="both", expand=True, side="top")
 
         # --- SECTIE 1: STATISCHE SPECIFICATIES (Bovenbalk) ---
-        self.spec_frame = ctk.CTkFrame(self.scroll_frame, fg_color="#0f172a", border_width=1, border_color="#1e293b")
+        self.spec_frame = ctk.CTkFrame(self.scroll_frame, fg_color="#081429", border_width=2, border_color="#2C8BFF")
         self.spec_frame.pack(fill="x", padx=30, pady=5)
         
         cpu_brand = platform.processor() or "Generic Windows CPU"
         spec_text = f"OS ARCHITECTURE: {platform.system()} {platform.machine()}  |  CPU MODEL: {cpu_brand}"
-        self.spec_label = ctk.CTkLabel(self.spec_frame, text=spec_text, font=("Orbitron", 10, "bold"), text_color="#ffcc66")
+        self.spec_label = ctk.CTkLabel(self.spec_frame, text=spec_text, font=("Orbitron", 10, "bold"), text_color="#FF8A1E")
         self.spec_label.pack(pady=8)
 
         # --- METRICS GRID (Live data) ---
@@ -249,45 +249,45 @@ class DiagnoseTab(ctk.CTkFrame):
         self.grid_frame.columnconfigure((0, 1), weight=1)
 
         # CPU CARD
-        self.cpu_card = ctk.CTkFrame(self.grid_frame, fg_color="#0f172a", border_width=1, border_color="#1e293b")
+        self.cpu_card = ctk.CTkFrame(self.grid_frame, fg_color="#081429", border_width=2, border_color="#2C8BFF")
         self.cpu_card.grid(row=0, column=0, padx=10, pady=5, sticky="nsew")
-        self.cpu_title = ctk.CTkLabel(self.cpu_card, text="⚙️ CPU STATUS", font=("Orbitron", 12), text_color="#38bdf8")
+        self.cpu_title = ctk.CTkLabel(self.cpu_card, text="⚙️ CPU STATUS", font=("Orbitron", 12), text_color="#1E9BFF")
         self.cpu_title.pack(pady=5)
         self.cpu_metric = ctk.CTkLabel(self.cpu_card, text="--%", font=("Orbitron", 28, "bold"), text_color="#ffffff")
         self.cpu_metric.pack(pady=10)
 
         # RAM CARD
-        self.ram_card = ctk.CTkFrame(self.grid_frame, fg_color="#0f172a", border_width=1, border_color="#1e293b")
+        self.ram_card = ctk.CTkFrame(self.grid_frame, fg_color="#081429", border_width=2, border_color="#2C8BFF")
         self.ram_card.grid(row=0, column=1, padx=10, pady=5, sticky="nsew")
-        self.ram_title = ctk.CTkLabel(self.ram_card, text="🧠 SYSTEM RAM RETRIEVAL", font=("Orbitron", 12), text_color="#38bdf8")
+        self.ram_title = ctk.CTkLabel(self.ram_card, text="🧠 SYSTEM RAM RETRIEVAL", font=("Orbitron", 12), text_color="#1E9BFF")
         self.ram_title.pack(pady=5)
         self.ram_metric = ctk.CTkLabel(self.ram_card, text="--%", font=("Orbitron", 28, "bold"), text_color="#ffffff")
         self.ram_metric.pack(pady=5)
-        self.ram_details = ctk.CTkLabel(self.ram_card, text="-- GB / -- GB VERBRUIKT", font=("Inter", 11), text_color="#64748b")
+        self.ram_details = ctk.CTkLabel(self.ram_card, text="-- GB / -- GB VERBRUIKT", font=("Inter", 11), text_color="#8FA9C9")
         self.ram_details.pack(pady=2)
 
         # --- WINDOWS EVENT LOGS CARD ---
-        self.logs_card = ctk.CTkFrame(self.scroll_frame, fg_color="#0f172a", border_width=1, border_color="#1e293b")
+        self.logs_card = ctk.CTkFrame(self.scroll_frame, fg_color="#081429", border_width=2, border_color="#2C8BFF")
         self.logs_card.pack(fill="both", expand=True, padx=30, pady=5)
-        self.logs_title = ctk.CTkLabel(self.logs_card, text="⚠️ ACTIEVE WINDOWS EVENT LOGS (FOUTEN & WAARSCHUWINGEN)", font=("Orbitron", 12), text_color="#f43f5e")
+        self.logs_title = ctk.CTkLabel(self.logs_card, text="⚠️ ACTIEVE WINDOWS EVENT LOGS (FOUTEN & WAARSCHUWINGEN)", font=("Orbitron", 12), text_color="#FF4D6D")
         self.logs_title.pack(pady=5, anchor="w", padx=15)
-        self.logs_textbox = ctk.CTkTextbox(self.logs_card, fg_color="#090d16", font=("Consolas", 11), text_color="#cbd5e1", height=120)
+        self.logs_textbox = ctk.CTkTextbox(self.logs_card, fg_color="#07142A", font=("Consolas", 11), text_color="#D5E6FA", height=120)
         self.logs_textbox.pack(fill="both", expand=True, padx=15, pady=5)
 
         # --- AI ADVICE CARD ---
-        self.ai_card = ctk.CTkFrame(self.scroll_frame, fg_color="#0f172a", border_width=1, border_color="#ffcc66")
+        self.ai_card = ctk.CTkFrame(self.scroll_frame, fg_color="#081429", border_width=2, border_color="#FF8A1E")
         self.ai_card.pack(fill="both", expand=True, padx=30, pady=10)
-        self.ai_title = ctk.CTkLabel(self.ai_card, text="🤖 STARFLEET OMNI-DIAGNOSTIC REPORT (OLLAMA)", font=("Orbitron", 12), text_color="#ffcc66")
+        self.ai_title = ctk.CTkLabel(self.ai_card, text="🤖 STARFLEET OMNI-DIAGNOSTIC REPORT (OLLAMA)", font=("Orbitron", 12), text_color="#FF8A1E")
         self.ai_title.pack(pady=5, anchor="w", padx=15)
-        self.ai_textbox = ctk.CTkTextbox(self.ai_card, fg_color="#090d16", font=("Inter", 12), text_color="#e2e8f0", wrap="word", height=160)
+        self.ai_textbox = ctk.CTkTextbox(self.ai_card, fg_color="#07142A", font=("Inter", 12), text_color="#E8F2FF", wrap="word", height=160)
         self.ai_textbox.pack(fill="both", expand=True, padx=15, pady=5)
         self.ai_textbox.insert("0.0", "Klik op de knop hieronder om de Windows Event Logs te analyseren via de lokale, gratis AI (Ollama)...")
 
         # --- VRAAG-SECTIE (nieuw): vrije vragen stellen over logs/foutmeldingen ---
-        self.vraag_card = ctk.CTkFrame(self.scroll_frame, fg_color="#0f172a", border_width=1, border_color="#1e293b")
+        self.vraag_card = ctk.CTkFrame(self.scroll_frame, fg_color="#081429", border_width=2, border_color="#2C8BFF")
         self.vraag_card.pack(fill="both", expand=True, padx=30, pady=(5, 15))
         self.vraag_title = ctk.CTkLabel(self.vraag_card, text="💬 STEL EEN VRAAG OVER DE LOGS OF FOUTMELDINGEN", 
-                                         font=("Orbitron", 12), text_color="#38bdf8")
+                                         font=("Orbitron", 12), text_color="#1E9BFF")
         self.vraag_title.pack(pady=5, anchor="w", padx=15)
 
         self.vraag_input_frame = ctk.CTkFrame(self.vraag_card, fg_color="transparent")
@@ -300,12 +300,12 @@ class DiagnoseTab(ctk.CTkFrame):
         self.vraag_entry.bind("<Return>", lambda event: self.stel_vraag())
 
         self.btn_vraag = ctk.CTkButton(self.vraag_input_frame, text="Vraag stellen", width=130, height=36,
-                                        fg_color="#38bdf8", text_color="#050a14", hover_color="#7dd3fc",
+                                        fg_color="#1673D6", border_width=1, border_color="#5CC4FF", text_color="#FFFFFF", hover_color="#1E8CF0",
                                         command=self.stel_vraag)
         self.btn_vraag.pack(side="right")
 
-        self.vraag_antwoord_textbox = ctk.CTkTextbox(self.vraag_card, fg_color="#090d16", font=("Inter", 12), 
-                                                       text_color="#e2e8f0", wrap="word", height=140)
+        self.vraag_antwoord_textbox = ctk.CTkTextbox(self.vraag_card, fg_color="#07142A", font=("Inter", 12), 
+                                                       text_color="#E8F2FF", wrap="word", height=140)
         self.vraag_antwoord_textbox.pack(fill="both", expand=True, padx=15, pady=(0, 10))
         self.vraag_antwoord_textbox.insert("0.0", "Stel hier een vrije vraag over de gevonden foutmeldingen of over Windows-problemen in het algemeen. Het antwoord verschijnt hier.")
 

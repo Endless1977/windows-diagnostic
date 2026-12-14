@@ -1,6 +1,6 @@
 # Sierra Diagnostics
 
-Een gratis Windows-programma (donker, Star Trek-achtig thema) dat je pc **doorlicht, uitlegt en opschoont**,
+Een gratis Windows-programma (neon-blauw thema, in dezelfde stijl als mijn andere apps zoals TempRGB) dat je pc **doorlicht, uitlegt en opschoont**,
 in gewoon Nederlands. Geen account, geen API-sleutel, geen abonnement.
 
 Het heeft zeven tabbladen:
@@ -168,12 +168,30 @@ De workflow [`.github/workflows/build.yml`](.github/workflows/build.yml) doet di
 tests, zelftest met echte Windows-gegevens, `.exe` bouwen, de `.exe` starten, de installer bouwen, stil installeren en verwijderen.
 Bij een tag `v*` (of via *Run workflow* met een versie) wordt een release gemaakt.
 
+### Uiterlijk (neon-blauw thema)
+
+Het thema staat in [`sierra/theme.py`](sierra/theme.py) en wordt vóór het hoofdvenster geladen (`theme.apply()`).
+Het maakt van customtkinters `blue.json` een eigen kleurenset, dus alle knoppen, velden en tabbladen volgen automatisch.
+
+| Onderdeel | Kleur |
+|---|---|
+| Achtergrond / paneel | `#050B18` / `#081429` |
+| Gloeiende rand (met zachte buitenring) | `#2C8BFF` / `#0B2E5C` |
+| Accent / licht accent | `#1E9BFF` / `#5CC4FF` |
+| Geselecteerd tabblad, rij en primaire knop | `#1673D6` |
+| Waarschuwing / goed / fout | `#FF8A1E` / `#22D36B` / `#FF4D6D` |
+
+Verder: afgeronde panelen met gloedrand, tabbladen met afgeronde kop, schuine blauwe streepjes in de kop en een statusbalk
+onderin (Windows/demo, administrator, versie). Een eigen kleur of lettertype aanpassen kan op één plek in `theme.py`;
+de tabellen en knoppen staan in `sierra/widgets.py`.
+
 ### Opbouw
 
 | Pad | Inhoud |
 |---|---|
 | `Diagnose.py` | startpunt (`--selftest`, `--screenshots`, `--version`, `--out`) |
-| `sierra/app.py` | hoofdvenster met tabbladen en wapen |
+| `sierra/app.py` | hoofdvenster met kop, tabbladen, statusbalk en wapen |
+| `sierra/theme.py` | neon-blauw kleurthema |
 | `sierra/tabs/` | één bestand per tabblad (`diagnose.py` is het oorspronkelijke programma) |
 | `sierra/core/` | logica zonder GUI: `processes`, `network`, `leftovers`, `security`, `debloat`, `drivers`, `hardware` |
 | `sierra/common.py` | PowerShell-runner, adminrechten, datamap |

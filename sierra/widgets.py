@@ -6,8 +6,10 @@ from tkinter import messagebox, ttk
 
 import customtkinter as ctk
 
-BG, CARD, EDGE = "#050a14", "#0f172a", "#1e293b"
-CYAN, GOLD, RED, GREEN, GREY, TEXT = "#38bdf8", "#ffcc66", "#f43f5e", "#34d399", "#64748b", "#e2e8f0"
+from .theme import (ACCENT, ACCENT_LIGHT, BG, BORDER, BTN, BTN_HOVER, FIELD, GLOW, GLOW_DIM, GREEN, MUTED, ORANGE, PANEL, RED, TEXT)
+
+CARD, EDGE = PANEL, BORDER
+CYAN, GOLD, GREY = ACCENT_LIGHT, ORANGE, MUTED
 
 _style_done = set()
 
@@ -20,15 +22,19 @@ def _style(root):
         st.theme_use("clam")
     except tk.TclError:
         pass
-    st.configure("Sierra.Treeview", background="#090d16", fieldbackground="#090d16", foreground="#cbd5e1",
-                 borderwidth=0, rowheight=24, font=("Segoe UI", 10), bordercolor=CARD, lightcolor=CARD, darkcolor=CARD)
-    st.configure("Sierra.Treeview.Heading", background=EDGE, foreground=CYAN, relief="flat", font=("Segoe UI", 10, "bold"))
-    st.map("Sierra.Treeview", background=[("selected", "#1d4ed8")], foreground=[("selected", "#ffffff")])
-    st.map("Sierra.Treeview.Heading", background=[("active", "#334155")])
-    st.configure("Sierra.Vertical.TScrollbar", background="#334155", troughcolor="#090d16", bordercolor="#090d16",
-                 lightcolor="#334155", darkcolor="#334155", arrowcolor=CYAN, gripcount=0)
-    st.configure("Sierra.Horizontal.TScrollbar", background="#334155", troughcolor="#090d16", bordercolor="#090d16",
-                 lightcolor="#334155", darkcolor="#334155", arrowcolor=CYAN, gripcount=0)
+    st.configure("Sierra.Treeview", background=PANEL, fieldbackground=PANEL, foreground="#D5E6FA",
+                 borderwidth=0, rowheight=27, font=("Segoe UI", 10), bordercolor=PANEL, lightcolor=PANEL, darkcolor=PANEL)
+    st.configure("Sierra.Treeview.Heading", background="#0A1C38", foreground=TEXT, relief="flat", font=("Segoe UI", 10, "bold"),
+                 bordercolor="#16365F", lightcolor="#0A1C38", darkcolor="#0A1C38", padding=(8, 7))
+    st.map("Sierra.Treeview", background=[("selected", "#1673D6")], foreground=[("selected", "#ffffff")])
+    st.map("Sierra.Treeview.Heading", background=[("active", "#12305E")])
+    st.configure("Sierra.Vertical.TScrollbar", background=BORDER, troughcolor=FIELD, bordercolor=FIELD,
+                 lightcolor=BORDER, darkcolor=BORDER, arrowcolor=ACCENT_LIGHT, gripcount=0)
+    st.configure("Sierra.Horizontal.TScrollbar", background=BORDER, troughcolor=FIELD, bordercolor=FIELD,
+                 lightcolor=BORDER, darkcolor=BORDER, arrowcolor=ACCENT_LIGHT, gripcount=0)
+    for orient in ("Vertical", "Horizontal"):
+        st.map(f"Sierra.{orient}.TScrollbar", background=[("active", ACCENT), ("pressed", ACCENT_LIGHT), ("!disabled", BORDER)],
+               troughcolor=[("!disabled", FIELD)])
     _style_done.add(id(root))
 
 
@@ -36,21 +42,23 @@ class DataTable(ctk.CTkFrame):
     """Sorteerbare tabel. columns = [(key, kop, breedte, anchor)]; rijen zijn dicts."""
 
     def __init__(self, master, columns, on_select=None, on_double=None, height=12, multi=False):
-        super().__init__(master, fg_color=CARD, border_width=1, border_color=EDGE)
+        super().__init__(master, fg_color=BG, border_width=3, border_color=GLOW_DIM, corner_radius=16)     # zachte gloed
         _style(self.winfo_toplevel())
+        self.inner = ctk.CTkFrame(self, fg_color=PANEL, border_width=2, border_color=GLOW, corner_radius=12)
+        self.inner.pack(fill="both", expand=True, padx=2, pady=2)
         self.columns = columns
         self.on_select = on_select
         self.rows = []
         self._sort = (None, False)
-        self.tree = ttk.Treeview(self, columns=[c[0] for c in columns], show="headings", style="Sierra.Treeview",
+        self.tree = ttk.Treeview(self.inner, columns=[c[0] for c in columns], show="headings", style="Sierra.Treeview",
                                  height=height, selectmode="extended" if multi else "browse")
         for key, head, width, anchor in columns:
             self.tree.heading(key, text=head, command=lambda k=key: self.sort_by(k))
             self.tree.column(key, width=width, minwidth=min(width, 60), anchor=anchor, stretch=False)
-        sb = ttk.Scrollbar(self, orient="vertical", command=self.tree.yview, style="Sierra.Vertical.TScrollbar")
+        sb = ttk.Scrollbar(self.inner, orient="vertical", command=self.tree.yview, style="Sierra.Vertical.TScrollbar")
         self.tree.configure(yscrollcommand=sb.set)
         self.tree.configure(takefocus=0)
-        hb = ttk.Scrollbar(self, orient="horizontal", command=self.tree.xview, style="Sierra.Horizontal.TScrollbar")
+        hb = ttk.Scrollbar(self.inner, orient="horizontal", command=self.tree.xview, style="Sierra.Horizontal.TScrollbar")
         self.tree.configure(xscrollcommand=hb.set)
         hb.pack(side="bottom", fill="x", padx=4, pady=(0, 4))     # eerst de scrollbalken, zodat ze altijd zichtbaar blijven
         sb.pack(side="right", fill="y", pady=4, padx=(0, 4))
@@ -58,7 +66,7 @@ class DataTable(ctk.CTkFrame):
         self.tree.tag_configure("bad", foreground=RED)
         self.tree.tag_configure("warn", foreground=GOLD)
         self.tree.tag_configure("good", foreground=GREEN)
-        self.tree.tag_configure("dim", foreground=GREY)
+        self.tree.tag_configure("dim", foreground="#6F88AA")
         self.tree.bind("<<TreeviewSelect>>", lambda e: on_select and on_select(self.selected()))
         if on_double:
             self.tree.bind("<Double-1>", lambda e: on_double(self.selected()))
@@ -142,19 +150,20 @@ class Background:
 
 
 def button(master, text, command, kind="primary", width=None):
-    colors = {"primary": (CYAN, BG, "#7dd3fc"), "danger": (RED, "#ffffff", "#fb7185"),
-              "quiet": ("#334155", TEXT, "#475569"), "gold": (GOLD, BG, "#fde68a")}
-    fg, tc, hv = colors[kind]
-    b = ctk.CTkButton(master, text=text, command=command, fg_color=fg, text_color=tc, hover_color=hv, height=32,
-                      font=("Segoe UI", 12, "bold"))
+    """Neon-knoppen: gevulde navy met een gloeiende rand; primair is helderblauw."""
+    styles = {"primary": ("#1673D6", ACCENT_LIGHT, "#1E8CF0", "#FFFFFF"), "quiet": (BTN, ACCENT, BTN_HOVER, TEXT),
+              "danger": ("#3A0F1E", RED, "#5A1630", "#FFD9E0"), "gold": ("#3A2208", ORANGE, "#5A3510", "#FFE3C2")}
+    fg, border, hover, tc = styles[kind]
+    b = ctk.CTkButton(master, text=text, command=command, fg_color=fg, border_color=border, border_width=1, text_color=tc,
+                      hover_color=hover, height=34, corner_radius=8, font=("Segoe UI", 12, "bold"))
     if width:
         b.configure(width=width)
     return b
 
 
 def textbox(master, height=140, font=("Segoe UI", 12)):
-    return ctk.CTkTextbox(master, fg_color="#090d16", text_color=TEXT, font=font, wrap="word", height=height,
-                          border_width=1, border_color=EDGE)
+    return ctk.CTkTextbox(master, fg_color=PANEL, text_color="#D5E6FA", font=font, wrap="word", height=height,
+                          border_width=2, border_color=GLOW, corner_radius=12)
 
 
 def set_text(box, text):
@@ -165,7 +174,7 @@ def set_text(box, text):
 
 
 def title(master, text, color=CYAN):
-    return ctk.CTkLabel(master, text=text, font=("Segoe UI", 13, "bold"), text_color=color, anchor="w")
+    return ctk.CTkLabel(master, text=text, font=("Segoe UI", 14, "bold"), text_color=color, anchor="w")
 
 
 def confirm(widget, titel, tekst):
