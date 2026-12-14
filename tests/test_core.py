@@ -249,12 +249,21 @@ def test_restore_command_uses_previous_mode():
         debloat.build_restore(debloat.ITEMS["app.bingnews"], "")
 
 
-def test_apply_non_windows_logs_nothing(monkeypatch, tmp_path):
+def test_apply_logs_only_successes(monkeypatch, tmp_path):
     monkeypatch.setattr(debloat, "data_dir", lambda: str(tmp_path))
-    st = debloat.parse_state({})
-    res = debloat.apply(["svc.diagtrack", "nope"], st)
-    assert res[0][1] is False and res[1] == ("nope", False, "Onbekend item.")
-    assert debloat.load_undo() == []
+    calls = []
+
+    def fake_ps(script, timeout=0):
+        calls.append(script)
+        return ("Fax" not in script, "uitgeschakeld")
+    monkeypatch.setattr(debloat, "run_ps", fake_ps)     # niets echt uitvoeren, ook niet op Windows
+    st = debloat.parse_state({"services": [dict(n="DiagTrack", m="Auto", s="Running"), dict(n="Fax", m="Manual", s="Stopped")]})
+    res = debloat.apply(["svc.diagtrack", "svc.fax", "nope"], st)
+    assert [r[1] for r in res] == [True, False, False] and res[2][2] == "Onbekend item."
+    assert len(calls) == 2
+    log = debloat.load_undo()
+    assert len(log) == 1 and log[0]["id"] == "svc.diagtrack" and log[0]["previous"] == "Auto"
+    assert "Automatic" in debloat.build_restore(debloat.ITEMS["svc.diagtrack"], log[0]["previous"])
 
 
 # ---------------- drivers / hardware

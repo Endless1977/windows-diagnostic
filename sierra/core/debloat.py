@@ -126,6 +126,7 @@ def build_restore(item, previous):
     if item["kind"] == "feature":
         return f"Enable-WindowsOptionalFeature -Online -FeatureName '{t}' -NoRestart | Out-Null; 'ingeschakeld (herstart nodig)'"
     if item["kind"] == "service":
+        previous = {"Auto": "Automatic"}.get(previous, previous)   # Win32_Service.StartMode zegt "Auto"
         mode = previous if previous in ("Automatic", "Manual", "Boot", "System") else "Manual"
         return f"Set-Service -Name '{t}' -StartupType {mode}; Start-Service -Name '{t}' -ErrorAction SilentlyContinue; 'hersteld'"
     raise ValueError("apps worden hersteld via de Microsoft Store")
