@@ -27,7 +27,7 @@ def _wait_idle(win, tab, maxsec=180):
     """Wacht tot de achtergrondtaak van een tabblad klaar is (met een maximum)."""
     end = time.time() + maxsec
     time.sleep(0.3)
-    while time.time() < end and tab.bg.busy:
+    while time.time() < end and getattr(getattr(tab, "bg", None), "busy", False):
         win.update()
         time.sleep(0.1)
     _settle(win, 1.0)
