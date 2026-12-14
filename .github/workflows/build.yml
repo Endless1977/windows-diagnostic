@@ -1,0 +1,124 @@
+name: Bouwen en testen
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      update_screenshots:
+        description: "Screenshots van de Windows-runner in de repo zetten (map screenshots/)"
+        type: boolean
+        default: false
+      release_tag:
+        description: "Versie-tag voor een release (bv. v2.0.0); leeg = geen release"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Afhankelijkheden
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Unit- en GUI-tests
+        run: python -m pytest -q tests
+
+      - name: Zelftest met echte Windows-gegevens (alleen lezen)
+        run: python Diagnose.py --selftest
+
+      - name: Screenshots (echte Windows-runner)
+        continue-on-error: true
+        run: python Diagnose.py --screenshots screenshots-ci
+
+      - name: .exe bouwen (PyInstaller)
+        run: python packaging/build.py
+
+      - name: Rooktest van de .exe
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist\SierraDiagnostics.exe -ArgumentList '--selftest','--out','exe-selftest.txt' -Wait -PassThru
+          Get-Content exe-selftest.txt
+          if ($p.ExitCode -ne 0) { throw "selftest van de .exe gaf code $($p.ExitCode)" }
+
+      - name: Inno Setup beschikbaar maken
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Installer bouwen
+        shell: pwsh
+        run: |
+          $ver = (python Diagnose.py --version).Trim()
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { $iscc = (Get-Command iscc).Source }
+          & $iscc "/DAppVersion=$ver" packaging\sierra.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC mislukt" }
+          Get-ChildItem dist
+
+      - name: Installer testen (stil installeren en verwijderen)
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem dist\SierraDiagnostics-Setup-*.exe | Select-Object -First 1).FullName
+          $dir = Join-Path $env:RUNNER_TEMP "SierraTest"
+          Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$dir" -Wait
+          if (-not (Test-Path "$dir\SierraDiagnostics.exe")) { throw "geïnstalleerde .exe ontbreekt" }
+          $p = Start-Process "$dir\SierraDiagnostics.exe" -ArgumentList '--version','--out',"$dir\v.txt" -Wait -PassThru
+          Write-Host "Geïnstalleerde versie: $(Get-Content "$dir\v.txt")"
+          Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
+          Start-Sleep 3
+          if (Test-Path "$dir\SierraDiagnostics.exe") { throw "verwijderen mislukt" }
+          Write-Host "Installeren en verwijderen werkt."
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SierraDiagnostics-installer
+          path: dist/SierraDiagnostics-Setup-*.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SierraDiagnostics-portable-exe
+          path: dist/SierraDiagnostics.exe
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-windows
+          path: screenshots-ci/*.png
+          if-no-files-found: ignore
+
+      - name: Screenshots in de repo zetten
+        if: github.event_name == 'workflow_dispatch' && inputs.update_screenshots
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force screenshots | Out-Null
+          Get-ChildItem screenshots-ci\*.png | ForEach-Object { Copy-Item $_.FullName "screenshots\windows-$($_.Name)" -Force }
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add screenshots
+          git commit -m "Screenshots van de Windows-runner (automatisch)" 
+          git push
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          name: Sierra Diagnostics ${{ inputs.release_tag || github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist/SierraDiagnostics-Setup-*.exe
+            dist/SierraDiagnostics.exe

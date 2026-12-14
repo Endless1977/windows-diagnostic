@@ -1,110 +1,172 @@
-# Windows Diagnostic ("Sierra Diagnostics")
+# Sierra Diagnostics
 
-Een gratis Windows-programma met een Star Trek-uiterlijk dat de belasting van je pc en de
-Windows-logboeken uitleest, de fouten analyseert en er een **stappenplan in gewoon Nederlands**
-van maakt. Bedoeld voor mensen die geen computerexpert zijn: je krijgt geen cryptische foutcodes,
-maar te horen *wat* er aan de hand is en *waar je in Windows moet klikken* om het op te lossen.
+Een gratis Windows-programma (donker, Star Trek-achtig thema) dat je pc **doorlicht, uitlegt en opschoont**,
+in gewoon Nederlands. Geen account, geen API-sleutel, geen abonnement.
 
-Geen account, geen API-sleutel, geen abonnement.
+Het heeft zeven tabbladen:
 
-![Hoofdscherm](screenshots/01-hoofdscherm.png)
+| Tab | Wat het doet |
+|---|---|
+| **Diagnose** | Leest CPU/RAM en de Windows-logboeken, laat een lokale AI (Ollama) of een ingebouwde kennisbank er een stappenplan van maken, en beantwoordt eigen vragen. |
+| **Processen** | Verklaart wat er in Taakbeheer draait en waar het aan hangt; processen veilig stoppen. |
+| **Netwerk** | Welk proces gebruikt welke verbinding, met uitleg en de mogelijkheid het proces te stoppen. |
+| **Beveiliging** | Doorlicht firewall en virusscanner; overzicht van firewallregels en welke programma's ze gebruiken. |
+| **Restanten** | Zoekt sporen van programma's die al verwijderd zijn en ruimt ze (met vangnet) op. |
+| **Onderdelen** | Schakelt bloatware, optionele Windows-functies en overbodige services uit, met herstelpunt en ongedaan maken. |
+| **Drivers** | Toont hardware en stuurprogramma's, apparaten met problemen, en zoekt/installeert driver-updates via Windows Update. |
 
-## Wat doet het?
+> **Eerlijk over de status.** Ik (Claude) heb dit gebouwd in een Linux-omgeving, zonder Windows. De logica die
+> daar te testen is (parsers, veiligheidsregels, netwerk/processen via `psutil`, de hele GUI) heeft 37 geautomatiseerde tests.
+> De Windows-specifieke onderdelen (PowerShell, register, firewall, Defender, Windows Update) draaien in de CI op een
+> echte Windows-runner als **alleen-lezen zelftest**, maar de *wijzigende* acties (uitschakelen, opruimen, driver installeren)
+> zijn nog niet op een echte pc uitgeprobeerd. Maak voor het eerste gebruik zelf een herstelpunt of back-up.
 
-- **Live CPU- en RAM-meter**, elke 2 seconden bijgewerkt.
-- **Windows-logboek**: toont recente fouten en waarschuwingen uit het System Event Log (met bron en EventID).
-- **Analyse met lokale AI** ([Ollama](https://ollama.com)): één klik op *START QUANTUM DIAGNOSTISCHE ANALYSE*
-  levert een rapport met *Systeem Status*, *Diagnose* en *Stappenplan*. Alles draait op je eigen pc.
-- **Ollama automatisch installeren**: staat Ollama nog niet op de pc, dan vraagt het programma
-  toestemming om het te downloaden en te installeren (of opent de downloadpagina als je dat liever zelf doet).
-- **Vraagveld**: typ een eigen vraag over een foutmelding en krijg een antwoord dat rekening houdt met
-  wat er op jouw pc in de logs staat.
-- **Werkt zonder AI**: lukt Ollama niet, dan valt het programma terug op een ingebouwde kennisbank
-  met veelvoorkomende EventID's.
-- **Past op elk scherm**: de inhoud is scrollbaar, en de analyseknop blijft altijd zichtbaar.
+## Downloaden
+
+**Installer:** [Releases](https://github.com/Endless1977/windows-diagnostic/releases) → `SierraDiagnostics-Setup-x.y.z.exe`.
+Of de portable `SierraDiagnostics.exe` (één bestand). Beide worden door GitHub Actions op een Windows-runner gebouwd,
+en de installer wordt daar stil geïnstalleerd en weer verwijderd als test. Python is niet nodig.
+Windows SmartScreen kan waarschuwen omdat het bestand niet digitaal is ondertekend.
+
+Alleen-lezen werkt zonder administratorrechten. Wijzigen (onderdelen uitschakelen, services/register opruimen, drivers
+installeren, firewall/Defender-acties) vraagt administratorrechten: gebruik de knop **Herstart als administrator** rechtsboven.
 
 ## Screenshots
 
-> De screenshots zijn gemaakt met **demodata** (verzonnen CPU/RAM-waarden en voorbeeld-logregels) in een
-> testomgeving, niet op een echte Windows-pc. Het antwoord in het vraagveld is een voorbeeldtekst, geen
-> echte uitvoer van de AI. De lay-out en de knoppen zijn wel die van het echte programma.
+> De screenshots hieronder zijn gemaakt met **demodata** (verzonnen processen, verbindingen en regels) in een testomgeving,
+> niet op een echte Windows-pc. Ze tonen het uiterlijk en hoe de uitleg eruitziet. Het "svchost.exe in Temp" in de
+> netwerk- en procestab is een bewust verzonnen voorbeeld van een aandachtspunt.
+> Screenshots van een echte Windows-runner (`windows-*.png`) staan in de map [`screenshots/`](screenshots) zodra de CI-run die heeft aangemaakt.
 
-### Analyse bij hoge belasting
-Bij hoge CPU- en RAM-belasting en een paar foutmeldingen bouwt het programma een rapport op.
-Dit voorbeeld is de ingebouwde fallback-analyse (zonder Ollama).
+### Processen
+Elk proces krijgt een uitleg, een categorie, wie het startte en wat erin draait. Windows-kern (grijs) kan niet worden gestopt; voorzichtig-processen (geel) geven een extra waarschuwing; een systeemprocesnaam op een afwijkende plek (rood) wordt gemeld.
 
-![Hoge belasting en rapport](screenshots/02-hoge-belasting-en-rapport.png)
+![Processen](screenshots/demo-02-processen.png)
 
-### Het stappenplan
-Per gevonden EventID staat er een concrete actie, plus tips voor Taakbeheer als CPU of RAM te hoog is.
+### Netwerk
+Per verbinding: proces, poort, richting en een zin uitleg. "Aandachtspunten" zijn hints, geen bewijs.
 
-![Stappenplan](screenshots/03-rapport-stappenplan.png)
+![Netwerk](screenshots/demo-03-netwerk.png)
 
-### Extra vragen stellen
-Onderaan staat een vraagveld voor vragen over de foutmeldingen die je in de logboeken vindt.
+### Beveiliging
+Bevindingen over firewall en virusscanner, met advies. Daarnaast alle firewallregels (filterbaar, met verouderde en te brede regels gemarkeerd) en een overzicht per programma.
 
-![Vraagveld](screenshots/04-vraagveld.png)
+![Beveiliging](screenshots/demo-04-beveiliging.png)
+![Firewallregels](screenshots/demo-04b-firewallregels.png)
 
-### Ollama installeren, met toestemming
-Is Ollama niet gevonden, dan verschijnt deze keuze. Er wordt niets gedownload voordat je klikt.
+### Restanten
+Sporen van verwijderde programma's, gesorteerd op zekerheid. Er wordt niets vooraf aangevinkt.
 
-![Ollama-installatie](screenshots/05-ollama-installatie.png)
+![Restanten](screenshots/demo-05-restanten.png)
 
-### Ook op een klein scherm
-Op een laptop van 1366×768 past het venster zich aan en blijft de knop in beeld; de rest scrolt.
+### Onderdelen
+Apps, Windows-functies en services uit een vaste lijst, elk met "veilig" of "voorzichtig" en uitleg wat je kwijtraakt.
 
-| Knop altijd zichtbaar | Scrollen naar het vraagveld |
-|---|---|
-| ![Klein scherm](screenshots/06-klein-scherm-knop-zichtbaar.png) | ![Klein scherm, gescrold](screenshots/07-klein-scherm-scrollen.png) |
+![Onderdelen](screenshots/demo-06-onderdelen.png)
 
-## Installeren en starten
+### Drivers
+Hardwareherkenning (hergebruikt uit mijn project TempRGB), stuurprogramma's met leeftijdshint, problemen en updates uit Windows Update.
 
-Vereist **Windows** en **Python 3**.
+![Drivers](screenshots/demo-07-drivers.png)
+![Driver-updates](screenshots/demo-07b-driver-updates.png)
 
-```
-pip install -r requirements.txt
-python Diagnose.py
-```
+### Diagnose
+Het oorspronkelijke tabblad: logboeken, rapport en vraagveld. Dit voorbeeld toont de ingebouwde fallback-analyse.
 
-Op andere besturingssystemen start het programma ook, maar dan zijn alleen CPU en RAM beschikbaar:
-de Windows-logboeken bestaan daar niet.
+![Diagnose](screenshots/demo-01-diagnose.png)
 
-### Als .exe voor iemand anders
+## Wat doet elk tabblad precies
 
-```
-pip install pyinstaller
-pyinstaller --onefile --windowed --collect-all customtkinter Diagnose.py
-```
+### Processen
+- Uitleg uit een vaste lijst met ~60 bekende Windows-processen; onbekende processen krijgen een uitleg op basis van de map waar ze staan.
+- **Afhankelijkheden**: ouder-keten, onderliggende processen, de services in een `svchost.exe` met wat ze nodig hebben en voor wie ze nodig zijn.
+- **Stoppen** met bevestiging. Kern-processen (`System`, `csrss`, `lsass`, `winlogon`, `services`, …) en dit programma zelf worden geblokkeerd; Windows-onderdelen en beveiligingsprocessen geven een extra waarschuwing.
+- Een bekend systeemproces (bijv. `svchost.exe`) dat niet in `C:\Windows\System32` staat, wordt gemarkeerd.
 
-De `--collect-all customtkinter` is nodig: zonder die vlag mist de .exe de thema-bestanden van
-customtkinter en start de app soms niet. Het resultaat staat in de map `dist/`.
+### Netwerk
+- Alle TCP/UDP-verbindingen met proces, lokaal/extern adres, status en richting.
+- Uitleg per poort (HTTPS, DNS, bestandsdeling, Home Assistant, Ollama, …) en of het adres lokaal, thuisnetwerk of internet is.
+- Optioneel de DNS-namen van internetadressen opzoeken (dat doet een reverse-DNS-vraag per adres).
+- **Beëindigen** = het hele proces stoppen, met dezelfde beveiligingen als hierboven. Een losse verbinding afbreken kan Windows niet netjes zonder het proces te stoppen.
 
-## Ollama en het taalmodel
+### Beveiliging
+- Firewall: status per profiel, standaardactie, alle regels met programma en poort. Dit deel is **alleen-lezen**.
+- Gemarkeerd: regels naar programma's die niet meer bestaan, en actieve regels die al het inkomende verkeer toestaan zonder programma of poort.
+- Virusscanner: producten volgens het Windows-Beveiligingscentrum, Defender-status (realtime, Tamper Protection, leeftijd van de definities, laatste scan).
+- Knoppen: definities bijwerken, snelle scan starten, Windows Beveiliging en `wf.msc` openen.
+
+### Restanten
+- **Hoog**: vermeldingen in *Programma's en onderdelen* of services/geplande taken waarvan de bestanden niet meer bestaan.
+- **Middel**: mappen in Program Files/ProgramData zonder bijbehorend programma. **Laag**: idem in AppData.
+- Veiligheid: mappen mogen alleen **direct** onder een scanmap staan en niet op de lijst met Windows-/leveranciersmappen; ze gaan naar de **Prullenbak**. Registervermeldingen worden eerst met `reg export` bewaard in `%LOCALAPPDATA%\SierraDiagnostics\backup`. Draaiende programma's worden overgeslagen.
+- Portable programma's of programma's met een eigen installer kunnen ten onrechte als restant verschijnen. Bekijk het pad voor je iets opruimt.
+
+### Onderdelen
+- ~60 items in een vaste lijst: apps (Candy Crush, Xbox, Nieuws, Teams, …), Windows-functies (PowerShell 2.0, SMB1, Telnet, Internet Explorer, …) en services (telemetrie, Fax, Register op afstand, …).
+- Er wordt nooit een vrije naam doorgegeven aan PowerShell; namen worden bovendien gecontroleerd.
+- Vooraf (standaard aan) een **systeemherstelpunt**; lukt dat niet, dan wordt er niets aangepast.
+- Functies en services staan in `undo.json` en zijn terug te zetten via *Ongedaan maken*. Apps haal je terug via de Microsoft Store.
+
+### Drivers
+- Hardware (moederbord, BIOS, CPU, GPU met merk, RAM-modules, schijven) en controles uit TempRGB: staat EXPO/XMP uit, botst er RGB-software.
+- Alle stuurprogramma's met datum en versie. De leeftijdshint ("4 jaar oud") is geen bewijs dat er een betere driver bestaat.
+- Apparaten met een foutcode, met uitleg.
+- Updates **alleen via Windows Update** (Microsoft-ondertekend). Voor videokaarten staat er een knop naar de officiële pagina van NVIDIA/AMD/Intel. Er worden geen drivers van andere sites gedownload.
+- Optioneel herstelpunt vooraf en een back-up van alle driverpakketten (`pnputil /export-driver`).
+
+### Diagnose en Ollama
+Zoals eerder: de CPU/RAM-meter, het Windows-logboek (laatste 5 meldingen van het type Fout of Waarschuwing uit het System-log), een rapport en een vraagveld.
 
 | | |
 |---|---|
-| Programma | Ollama, wordt zo nodig stil geïnstalleerd in je gebruikersprofiel (geen adminrechten) |
+| Engine | [Ollama](https://ollama.com), wordt zo nodig (met toestemming) stil geïnstalleerd in je gebruikersprofiel |
 | Model | `llama3.2`, eenmalige download van ongeveer 2 GB |
-| Kosten | geen |
-| Internet | alleen nodig voor de eerste installatie en download; daarna draait de analyse lokaal |
+| Zonder Ollama | ingebouwde kennisbank met EventID's 41, 1000, 6008, 7000, 7001 en 10016; voor andere ID's een opzoeking via de DuckDuckGo Instant Answer API (dan gaat er een zoekterm naar buiten) |
 
-Windows SmartScreen kan bij de eerste installatie een waarschuwing laten zien. De installer wordt
-rechtstreeks van `ollama.com` gehaald.
+De AI kan zich vergissen; bekijk een stappenplan kritisch voordat je iets wijzigt.
 
-## Hoe werkt het intern?
+## Privacy en netwerkverkeer
 
-1. `psutil` leest CPU en RAM; `win32evtlog` leest tot 5 recente meldingen van het type *Error* of *Warning* uit het System-log.
-2. Bij een klik op de knop gaan die gegevens als context naar Ollama (`localhost:11434`), met de opdracht
-   om in het Nederlands een Systeem Status, Diagnose en Stappenplan te schrijven.
-3. Geeft Ollama geen bruikbaar antwoord, dan bouwt `bouw_lokaal_rapport()` zelf een rapport uit de
-   kennisbank `EVENTID_KENNISBANK`. Voor een onbekende EventID wordt een korte uitleg opgezocht via de
-   DuckDuckGo Instant Answer API, zonder sleutel. Alleen in dat geval gaat er een zoekterm als
-   *"Windows Event ID 1234"* naar buiten.
+Alles draait lokaal. Er gaat alleen iets naar buiten bij: Ollama downloaden (`ollama.com`), de DuckDuckGo-fallback, het opzoeken van DNS-namen (knop), Windows Update (driverzoektocht, via Windows zelf) en de links die je zelf opent. Er is geen telemetrie.
+
+## Zelf draaien of bouwen
+
+```
+pip install -r requirements.txt
+python Diagnose.py                    # start het programma
+python Diagnose.py --selftest         # alleen-lezen controle van alle onderdelen
+python Diagnose.py --screenshots map  # screenshots maken (op Windows: echte gegevens)
+```
+
+Op Linux/macOS start het programma in demo-modus: de Windows-functies zijn dan uitgeschakeld; processen en netwerk werken wel.
+
+```
+pip install -r requirements-dev.txt
+python -m pytest -q tests             # 37 tests (kernlogica + GUI-rooktest)
+python packaging/build.py             # dist/SierraDiagnostics.exe  (alleen Windows)
+ISCC /DAppVersion=2.0.0 packaging\sierra.iss   # installer  (Inno Setup 6, alleen Windows)
+```
+
+De workflow [`.github/workflows/build.yml`](.github/workflows/build.yml) doet dit bij elke push op een Windows-runner:
+tests, zelftest met echte Windows-gegevens, `.exe` bouwen, de `.exe` starten, de installer bouwen, stil installeren en verwijderen.
+Bij een tag `v*` (of via *Run workflow* met een versie) wordt een release gemaakt.
+
+### Opbouw
+
+| Pad | Inhoud |
+|---|---|
+| `Diagnose.py` | startpunt (`--selftest`, `--screenshots`, `--version`, `--out`) |
+| `sierra/app.py` | hoofdvenster met tabbladen en wapen |
+| `sierra/tabs/` | één bestand per tabblad (`diagnose.py` is het oorspronkelijke programma) |
+| `sierra/core/` | logica zonder GUI: `processes`, `network`, `leftovers`, `security`, `debloat`, `drivers`, `hardware` |
+| `sierra/common.py` | PowerShell-runner, adminrechten, datamap |
+| `sierra/selftest.py`, `sierra/screenshots.py` | CI-hulpmiddelen |
+| `packaging/` | PyInstaller-build en Inno Setup-script |
+| `tests/` | unit- en GUI-tests |
 
 ### De kennisbank uitbreiden
 
-De ingebouwde kennisbank dekt nu EventID's **41, 1000, 6008, 7000, 7001 en 10016**. Een nieuwe code
-toevoegen is één blok bovenin `Diagnose.py`:
+Voeg in `sierra/tabs/diagnose.py` een blok toe aan `EVENTID_KENNISBANK`:
 
 ```python
 "7036": {
@@ -113,18 +175,18 @@ toevoegen is één blok bovenin `Diagnose.py`:
 },
 ```
 
-## Goed om te weten
+### Onderdelen toevoegen aan het tabblad Onderdelen
 
-- De AI kan zich vergissen. Bekijk een voorgesteld stappenplan kritisch voordat je instellingen wijzigt,
-  zeker bij dingen als services, DCOM-rechten of schijfcontrole.
-- Het programma **wijzigt zelf niets** aan je systeem; het geeft alleen advies. De enige actie die het zelf
-  uitvoert is de Ollama-installatie, en alleen nadat je daar op de knop voor hebt geklikt.
-- Er worden maximaal 5 recente fouten of waarschuwingen uit het System-log bekeken, niet uit het Application- of Security-log.
+Voeg een regel toe aan `CATALOG` in `sierra/core/debloat.py`: id, soort (`app`/`feature`/`service`), exacte naam, titel, uitleg en risico.
 
-## Bestanden
+## Bekende beperkingen
 
-| Bestand | Inhoud |
-|---|---|
-| `Diagnose.py` | het hele programma |
-| `requirements.txt` | benodigde Python-pakketten |
-| `screenshots/` | afbeeldingen voor deze README |
+- Wijzigende acties zijn niet op een echte pc uitgeprobeerd (zie bovenaan); de bijbehorende PowerShell-opdrachten worden wel getest op opbouw en op afwijzing van onveilige invoer.
+- De restantenscan en de lijst met "veilige" mappen zijn bewust voorzichtig, maar niet perfect. Controleer altijd het pad.
+- Het logboek leest alleen het System-log; Application en Security niet.
+- Windows 10 en 11 zijn het doel. Oudere versies zijn niet bekeken.
+
+## Dank en herkomst
+
+De hardwaredetectie in `sierra/core/hardware.py` komt, aangepast, uit [TempRGB](https://github.com/Endless1977/TempRGB) (zelfde auteur).
+Het wapen is dat van Endless.

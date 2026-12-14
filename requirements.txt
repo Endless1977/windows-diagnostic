@@ -1,4 +1,6 @@
 customtkinter
 psutil
 requests
+pillow
+send2trash
 pywin32; sys_platform == "win32"

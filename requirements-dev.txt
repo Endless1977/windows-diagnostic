@@ -1,0 +1,3 @@
+-r requirements.txt
+pytest
+pyinstaller; sys_platform == "win32"
