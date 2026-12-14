@@ -19,7 +19,7 @@ class NetwerkTab(TabBase):
         self.tb = tb
         tb.add("Vernieuwen", self.refresh)
         tb.add("Namen opzoeken (DNS)", self.lookup, "quiet")
-        tb.add("Proces achter verbinding stoppen", self.stop_selected, "danger")
+        tb.add("Proces stoppen", self.stop_selected, "danger")
         self.only_active = ctk.BooleanVar(value=True)
         self.only_flag = ctk.BooleanVar(value=False)
         self.filter = Filter(tb, "Filter proces, adres of poort…", self._apply, 210)
@@ -31,7 +31,7 @@ class NetwerkTab(TabBase):
         self.detail = textbox(self, height=130)
         self.detail.pack(fill="x", padx=12, pady=(4, 10))
         set_text(self.detail, "Kies een verbinding voor uitleg.\n\nEen losse verbinding kan Windows niet netjes afbreken zonder het proces te stoppen; "
-                              "de knop 'Proces achter verbinding stoppen' stopt dus het hele programma (met dezelfde beveiligingen als in de tab Processen).")
+                              "de knop 'Proces stoppen' stopt dus het hele programma (met dezelfde beveiligingen als in de tab Processen).")
 
     def on_show(self):
         if not self.loaded:
