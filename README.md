@@ -25,9 +25,14 @@ Het heeft zeven tabbladen:
 
 ## Downloaden
 
-**Installer:** [Releases](https://github.com/Endless1977/windows-diagnostic/releases) → `SierraDiagnostics-Setup-x.y.z.exe`.
-Of de portable `SierraDiagnostics.exe` (één bestand). Beide worden door GitHub Actions op een Windows-runner gebouwd,
-en de installer wordt daar stil geïnstalleerd en weer verwijderd als test. Python is niet nodig.
+De installer en de portable `SierraDiagnostics.exe` (één bestand, Python is niet nodig) worden door GitHub Actions op een
+Windows-runner gebouwd. Daar wordt de installer ook stil geïnstalleerd en weer verwijderd als test.
+
+- **Release (aanbevolen):** [Releases](https://github.com/Endless1977/windows-diagnostic/releases) → `SierraDiagnostics-Setup-x.y.z.exe`.
+  Een release maak je door onder *Actions → Bouwen en testen → Run workflow* een versie-tag in te vullen (bijv. `v2.0.0`).
+  Zolang er nog geen release is, staat de installer als *artifact* onder de laatste geslaagde run in *Actions* (daarvoor moet je bij GitHub ingelogd zijn).
+- **Zelf bouwen:** zie [Zelf draaien of bouwen](#zelf-draaien-of-bouwen).
+
 Windows SmartScreen kan waarschuwen omdat het bestand niet digitaal is ondertekend.
 
 Alleen-lezen werkt zonder administratorrechten. Wijzigen (onderdelen uitschakelen, services/register opruimen, drivers
