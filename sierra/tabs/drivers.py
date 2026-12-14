@@ -69,9 +69,10 @@ class DriversTab(TabBase):
         for c in hw["cpu"]:
             lines.append(f"Processor  : {c['name']}  ({c['cores']} kernen / {c['threads']} threads)")
         for g in hw["gpu"]:
-            lines.append(f"Videokaart : {g['name']}  [{g['brand']}]  driver {g['driver']} ({g['driver_date']})")
+            brand = f"  [{g['brand']}]" if g["brand"] not in ("", "?") else ""
+            lines.append(f"Videokaart : {g['name']}{brand}  driver {g['driver']} ({g['driver_date']})")
         if hw["ram"]:
-            parts = sorted({f"{r['maker']} {r['part']}" for r in hw["ram"]})
+            parts = sorted({f"{r['maker']} {r['part']}".strip() for r in hw["ram"]})
             lines.append(f"Geheugen   : {sum(r['gb'] for r in hw['ram'])} GB, {len(hw['ram'])} module(s), {', '.join(parts)}")
         note = hardware.ram_speed_note(hw["ram"])
         if note:

@@ -180,7 +180,7 @@ def snapshot(interval=0.5):
     for p in procs:
         try:
             with p.oneshot():
-                name = p.name()
+                name = p.name() or "(onbekend)"
                 try:
                     exe = p.exe()
                 except Exception:

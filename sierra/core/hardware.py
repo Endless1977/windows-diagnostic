@@ -59,6 +59,8 @@ def parse(data):
         maker = (r.get("Manufacturer") or "").strip()
         maker = RAM_VENDORS.get(maker.upper(), maker)
         part = (r.get("PartNumber") or "").strip()
+        if part.lower() in ("none", "unknown", "n/a", "undefined"):
+            part = ""
         hw["ram"].append({"slot": r.get("DeviceLocator") or "", "maker": maker, "part": part,
                           "gb": round((r.get("Capacity") or 0) / 2**30), "speed": r.get("ConfiguredClockSpeed")})
     return hw

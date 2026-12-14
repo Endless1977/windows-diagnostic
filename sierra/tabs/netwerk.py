@@ -25,7 +25,7 @@ class NetwerkTab(TabBase):
         self.filter = Filter(tb, "Filter proces, adres of poort…", self._apply, 210)
         self.filter.pack(side="left", padx=(12, 6))
         ctk.CTkCheckBox(tb, text="Alleen actief", variable=self.only_active, command=self._apply).pack(side="left", padx=6)
-        ctk.CTkCheckBox(tb, text="Alleen aandacht", variable=self.only_flag, command=self._apply).pack(side="left", padx=6)
+        ctk.CTkCheckBox(tb, text="Aandacht", variable=self.only_flag, command=self._apply).pack(side="left", padx=6)
         self.table = DataTable(self, COLS, on_select=self._selected, height=13)
         self.table.pack(fill="both", expand=True, padx=12, pady=4)
         self.detail = textbox(self, height=130)

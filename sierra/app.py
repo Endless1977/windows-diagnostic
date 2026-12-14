@@ -17,8 +17,8 @@ class SierraApp(ctk.CTk):
         ctk.set_default_color_theme("blue")
         self.title(f"Sierra Diagnostics {__version__}")
         sw, sh = self.winfo_screenwidth(), self.winfo_screenheight()
-        w, h = min(1280, sw - 80), min(860, sh - 100)
-        self.geometry(f"{w}x{h}+{max(0, (sw - w) // 2)}+{max(0, (sh - h) // 2)}")
+        w, h = min(1280, sw - 60), min(860, sh - 160)   # ruimte laten voor de taakbalk
+        self.geometry(f"{w}x{h}+{max(0, (sw - w) // 2)}+{max(0, (sh - h - 60) // 2)}")
         self.minsize(820, 520)
         self.configure(fg_color=BG)
         self.admin = is_admin()

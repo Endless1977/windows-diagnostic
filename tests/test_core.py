@@ -306,3 +306,15 @@ def test_state_script_only_queries_catalog_features():
         if item["kind"] == "feature":
             assert f"'{item['target']}'" in script
     assert "Get-WindowsOptionalFeature -Online |" not in script   # niet alle ~300 functies opvragen (traag)
+
+
+def test_programdata_is_low_confidence_and_system_folders_skipped(monkeypatch):
+    monkeypatch.setenv("ProgramData", r"C:\ProgramData")
+    conf = {label: c for _root, c, label in leftovers.default_roots()}
+    assert conf["ProgramData"] == "laag" and conf["Program Files"] == "middel"
+    assert "hyper-v" in leftovers.WHITELIST and "usoprivate" in leftovers.WHITELIST
+
+
+def test_hardware_ignores_placeholder_part_numbers():
+    hw = hardware.parse({"ram": [{"DeviceLocator": "A", "Manufacturer": "Microsoft Corporation", "PartNumber": "None", "Capacity": 8 * 2**30, "ConfiguredClockSpeed": 0}]})
+    assert hw["ram"][0]["part"] == ""

@@ -31,7 +31,7 @@ WHITELIST = {
     "application data", "desktop", "documents", "downloads", "start menu", "templates", "ssh", "pip",
     "nuget", "npm", "npm-cache", "cache", "caches", "clr_loader", "python", "pythonsoftwarefoundation",
     "uninstall information", "installshield installation information", "wsl", "usoshared", "soft",
-    "sierradiagnostics", "ollama", "uwp", "lowbox", "apppackages", "appv", "ssh", "intel", "nvidia",
+    "sierradiagnostics", "ollama", "uwp", "lowbox", "apppackages", "appv", "ssh", "hyper-v", "usoprivate", "wer", "powershell", "windowspowershell", "esif", "intel", "nvidia",
     "nvidia corporation", "amd", "realtek", "microsoft onedrive", "onedrive", "google", "mozilla",
     "adobe", "oracle", "java", "jetbrains", "visualstudio", "vscode", "code", "git", "github desktop",
 }
@@ -151,7 +151,7 @@ def default_roots():
     la, ra = env("LOCALAPPDATA", ""), env("APPDATA", "")
     roots = [(env("ProgramFiles", r"C:\Program Files"), "middel", "Program Files"),
              (env("ProgramFiles(x86)", r"C:\Program Files (x86)"), "middel", "Program Files (x86)"),
-             (env("ProgramData", r"C:\ProgramData"), "middel", "ProgramData"),
+             (env("ProgramData", r"C:\ProgramData"), "laag", "ProgramData"),
              (os.path.join(la, "Programs") if la else "", "laag", "AppData\\Local\\Programs"),
              (la, "laag", "AppData\\Local"), (ra, "laag", "AppData\\Roaming")]
     return [r for r in roots if r[0]]
@@ -204,7 +204,8 @@ def scan_folders(installed, roots, running_dirs=(), exists=os.path.isdir):
                 mtime = 0
             found.append({"kind": "map", "confidence": conf, "name": name, "path": path, "where": label,
                           "size": size, "size_capped": capped, "mtime": mtime,
-                          "why": f"Map in {label} zonder geïnstalleerd programma met deze naam."})
+                          "why": (f"Map in {label} zonder geïnstalleerd programma met deze naam. Dit kan ook een portable programma of "
+                                  f"opdrachtregeltool zijn dat nooit een installatie-vermelding had (bijv. chocolatey, docker, pipx).")})
     return found
 
 

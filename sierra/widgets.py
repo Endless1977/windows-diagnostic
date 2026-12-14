@@ -27,6 +27,8 @@ def _style(root):
     st.map("Sierra.Treeview.Heading", background=[("active", "#334155")])
     st.configure("Sierra.Vertical.TScrollbar", background="#334155", troughcolor="#090d16", bordercolor="#090d16",
                  lightcolor="#334155", darkcolor="#334155", arrowcolor=CYAN, gripcount=0)
+    st.configure("Sierra.Horizontal.TScrollbar", background="#334155", troughcolor="#090d16", bordercolor="#090d16",
+                 lightcolor="#334155", darkcolor="#334155", arrowcolor=CYAN, gripcount=0)
     _style_done.add(id(root))
 
 
@@ -44,11 +46,14 @@ class DataTable(ctk.CTkFrame):
                                  height=height, selectmode="extended" if multi else "browse")
         for key, head, width, anchor in columns:
             self.tree.heading(key, text=head, command=lambda k=key: self.sort_by(k))
-            self.tree.column(key, width=width, anchor=anchor, stretch=(key == columns[-1][0]))
+            self.tree.column(key, width=width, minwidth=min(width, 60), anchor=anchor, stretch=False)
         sb = ttk.Scrollbar(self, orient="vertical", command=self.tree.yview, style="Sierra.Vertical.TScrollbar")
         self.tree.configure(yscrollcommand=sb.set)
         self.tree.configure(takefocus=0)
-        sb.pack(side="right", fill="y", pady=4, padx=(0, 4))      # eerst de scrollbalk, zodat die altijd zichtbaar blijft
+        hb = ttk.Scrollbar(self, orient="horizontal", command=self.tree.xview, style="Sierra.Horizontal.TScrollbar")
+        self.tree.configure(xscrollcommand=hb.set)
+        hb.pack(side="bottom", fill="x", padx=4, pady=(0, 4))     # eerst de scrollbalken, zodat ze altijd zichtbaar blijven
+        sb.pack(side="right", fill="y", pady=4, padx=(0, 4))
         self.tree.pack(side="left", fill="both", expand=True, padx=(4, 0), pady=4)
         self.tree.tag_configure("bad", foreground=RED)
         self.tree.tag_configure("warn", foreground=GOLD)

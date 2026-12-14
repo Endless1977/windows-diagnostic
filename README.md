@@ -16,10 +16,12 @@ Het heeft zeven tabbladen:
 | **Drivers** | Toont hardware en stuurprogramma's, apparaten met problemen, en zoekt/installeert driver-updates via Windows Update. |
 
 > **Eerlijk over de status.** Ik (Claude) heb dit gebouwd in een Linux-omgeving, zonder Windows. De logica die
-> daar te testen is (parsers, veiligheidsregels, netwerk/processen via `psutil`, de hele GUI) heeft 37 geautomatiseerde tests.
-> De Windows-specifieke onderdelen (PowerShell, register, firewall, Defender, Windows Update) draaien in de CI op een
-> echte Windows-runner als **alleen-lezen zelftest**, maar de *wijzigende* acties (uitschakelen, opruimen, driver installeren)
-> zijn nog niet op een echte pc uitgeprobeerd. Maak voor het eerste gebruik zelf een herstelpunt of back-up.
+> daar te testen is (parsers, veiligheidsregels, netwerk/processen via `psutil`, de hele GUI) heeft geautomatiseerde tests.
+> Alles wat *leest* (PowerShell, register, firewall, Defender, services, drivers, Windows Update-zoekopdracht) draait in de CI
+> op een echte Windows-runner als **alleen-lezen zelftest**, ook vanuit de gebouwde `.exe`; de installer wordt daar stil
+> geïnstalleerd en verwijderd. De *wijzigende* acties (onderdelen uitschakelen, restanten opruimen, driver installeren,
+> processen stoppen) zijn alleen op Linux getest op opbouw, veiligheidsregels en afwijzing van onveilige invoer, **niet**
+> op een echte pc. Maak voor het eerste gebruik zelf een herstelpunt of back-up.
 
 ## Downloaden
 
@@ -33,47 +35,57 @@ installeren, firewall/Defender-acties) vraagt administratorrechten: gebruik de k
 
 ## Screenshots
 
-> De screenshots hieronder zijn gemaakt met **demodata** (verzonnen processen, verbindingen en regels) in een testomgeving,
-> niet op een echte Windows-pc. Ze tonen het uiterlijk en hoe de uitleg eruitziet. Het "svchost.exe in Temp" in de
-> netwerk- en procestab is een bewust verzonnen voorbeeld van een aandachtspunt.
-> Screenshots van een echte Windows-runner (`windows-*.png`) staan in de map [`screenshots/`](screenshots) zodra de CI-run die heeft aangemaakt.
+Van elk tabblad zijn er twee soorten afbeeldingen:
+
+- **Demo** (hieronder zichtbaar): gemaakt in een testomgeving met **verzonnen gegevens**, zodat je ziet hoe uitleg, kleuren en
+  aandachtspunten eruitzien. Het "svchost.exe in Temp" in de proces- en netwerktab is een bewust verzonnen voorbeeld.
+- **Echte Windows** (uitklapbaar onder elke afbeelding): automatisch gemaakt door GitHub Actions op een Windows-runner
+  (een kale virtuele machine met een klein scherm, dus weinig apps en een afgesneden onderkant). Hier staat wat het programma
+  daadwerkelijk vond, ook de dingen die mooier hadden gekund.
 
 ### Processen
 Elk proces krijgt een uitleg, een categorie, wie het startte en wat erin draait. Windows-kern (grijs) kan niet worden gestopt; voorzichtig-processen (geel) geven een extra waarschuwing; een systeemprocesnaam op een afwijkende plek (rood) wordt gemeld.
 
 ![Processen](screenshots/demo-02-processen.png)
+<details><summary>Op een echte Windows-runner</summary><img src="screenshots/windows-02-processen.png" alt="Processen op Windows"></details>
 
 ### Netwerk
 Per verbinding: proces, poort, richting en een zin uitleg. "Aandachtspunten" zijn hints, geen bewijs.
 
 ![Netwerk](screenshots/demo-03-netwerk.png)
+<details><summary>Op een echte Windows-runner</summary><img src="screenshots/windows-03-netwerk.png" alt="Netwerk op Windows"></details>
 
 ### Beveiliging
 Bevindingen over firewall en virusscanner, met advies. Daarnaast alle firewallregels (filterbaar, met verouderde en te brede regels gemarkeerd) en een overzicht per programma.
 
 ![Beveiliging](screenshots/demo-04-beveiliging.png)
 ![Firewallregels](screenshots/demo-04b-firewallregels.png)
+<details><summary>Op een echte Windows-runner</summary><img src="screenshots/windows-04-beveiliging.png" alt="Beveiliging op Windows"><img src="screenshots/windows-04b-firewallregels.png" alt="Firewallregels op Windows"></details>
 
 ### Restanten
 Sporen van verwijderde programma's, gesorteerd op zekerheid. Er wordt niets vooraf aangevinkt.
 
 ![Restanten](screenshots/demo-05-restanten.png)
+<details><summary>Op een echte Windows-runner</summary><img src="screenshots/windows-05-restanten.png" alt="Restanten op Windows"></details>
 
 ### Onderdelen
 Apps, Windows-functies en services uit een vaste lijst, elk met "veilig" of "voorzichtig" en uitleg wat je kwijtraakt.
 
 ![Onderdelen](screenshots/demo-06-onderdelen.png)
+<details><summary>Op een echte Windows-runner</summary><img src="screenshots/windows-06-onderdelen.png" alt="Onderdelen op Windows"></details>
 
 ### Drivers
 Hardwareherkenning (hergebruikt uit mijn project TempRGB), stuurprogramma's met leeftijdshint, problemen en updates uit Windows Update.
 
 ![Drivers](screenshots/demo-07-drivers.png)
 ![Driver-updates](screenshots/demo-07b-driver-updates.png)
+<details><summary>Op een echte Windows-runner</summary><img src="screenshots/windows-07-drivers.png" alt="Drivers op Windows"><img src="screenshots/windows-07b-driver-updates.png" alt="Driver-updates op Windows"></details>
 
 ### Diagnose
 Het oorspronkelijke tabblad: logboeken, rapport en vraagveld. Dit voorbeeld toont de ingebouwde fallback-analyse.
 
 ![Diagnose](screenshots/demo-01-diagnose.png)
+<details><summary>Op een echte Windows-runner</summary><img src="screenshots/windows-01-diagnose.png" alt="Diagnose op Windows"></details>
 
 ## Wat doet elk tabblad precies
 
@@ -142,7 +154,7 @@ Op Linux/macOS start het programma in demo-modus: de Windows-functies zijn dan u
 
 ```
 pip install -r requirements-dev.txt
-python -m pytest -q tests             # 37 tests (kernlogica + GUI-rooktest)
+python -m pytest -q tests             # kernlogica + GUI-rooktest
 python packaging/build.py             # dist/SierraDiagnostics.exe  (alleen Windows)
 ISCC /DAppVersion=2.0.0 packaging\sierra.iss   # installer  (Inno Setup 6, alleen Windows)
 ```
