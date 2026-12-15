@@ -29,7 +29,7 @@ De installer en de portable `SierraDiagnostics.exe` (één bestand, Python is ni
 Windows-runner gebouwd. Daar wordt de installer ook stil geïnstalleerd en weer verwijderd als test.
 
 - **Release (aanbevolen):** [Releases](https://github.com/Endless1977/windows-diagnostic/releases) → `SierraDiagnostics-Setup-x.y.z.exe`.
-  Een release maak je door onder *Actions → Bouwen en testen → Run workflow* een versie-tag in te vullen (bijv. `v2.0.0`).
+  Een release maak je door onder *Actions → Bouwen en testen → Run workflow* een versie-tag in te vullen (bijv. `v2.1.0`).
   Zolang er nog geen release is, staat de installer als *artifact* onder de laatste geslaagde run in *Actions* (daarvoor moet je bij GitHub ingelogd zijn).
 - **Zelf bouwen:** zie [Zelf draaien of bouwen](#zelf-draaien-of-bouwen).
 
@@ -161,7 +161,7 @@ Op Linux/macOS start het programma in demo-modus: de Windows-functies zijn dan u
 pip install -r requirements-dev.txt
 python -m pytest -q tests             # kernlogica + GUI-rooktest
 python packaging/build.py             # dist/SierraDiagnostics.exe  (alleen Windows)
-ISCC /DAppVersion=2.0.0 packaging\sierra.iss   # installer  (Inno Setup 6, alleen Windows)
+ISCC /DAppVersion=2.1.0 packaging\sierra.iss   # installer  (Inno Setup 6, alleen Windows)
 ```
 
 De workflow [`.github/workflows/build.yml`](.github/workflows/build.yml) doet dit bij elke push op een Windows-runner:

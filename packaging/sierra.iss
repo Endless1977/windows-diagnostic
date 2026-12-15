@@ -1,7 +1,7 @@
 ; Inno Setup-script voor Sierra Diagnostics.
-; Bouwen:  ISCC.exe /DAppVersion=2.0.0 packaging\sierra.iss     (na packaging\build.py)
+; Bouwen:  ISCC.exe /DAppVersion=2.1.0 packaging\sierra.iss     (na packaging\build.py)
 #ifndef AppVersion
-  #define AppVersion "2.0.0"
+  #define AppVersion "2.1.0"
 #endif
 
 [Setup]

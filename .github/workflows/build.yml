@@ -12,7 +12,7 @@ on:
         type: boolean
         default: false
       release_tag:
-        description: "Versie-tag voor een release (bv. v2.0.0); leeg = geen release"
+        description: "Versie-tag voor een release (bv. v2.1.0); leeg = geen release"
         required: false
         default: ""
 
